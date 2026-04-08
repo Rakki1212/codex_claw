@@ -1,5 +1,7 @@
 # Codex Claw
 
+[English](./README.en.md)
+
 一句话描述：`codex_claw` 是一个参考 OpenClaw 交互形态、但底层运行时改为 `codex app-server` 的本地多会话 Agent 工作台。
 
 ## 项目定位
