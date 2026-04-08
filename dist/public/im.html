@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Codex Claw · IM 管理</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="admin-shell admin-shell-rich">
+      <header class="admin-header admin-header-rich">
+        <div class="admin-hero">
+          <div class="eyebrow">Codex Claw</div>
+          <h1>机器人与渠道</h1>
+          <p class="page-copy">
+            默认路径应该很短：创建机器人，选默认工作区，启动，然后直接在飞书或 Telegram 里说话。只有当你要强制路由到指定会话时，才需要进入高级设置。
+          </p>
+        </div>
+        <div class="admin-header-actions">
+          <a class="button-link secondary-button" href="/">返回聊天页</a>
+        </div>
+      </header>
+
+      <main class="admin-flow">
+        <section class="panel panel-wide hero-panel">
+          <div class="section-head">
+            <div>
+              <h2>概览</h2>
+              <p class="field-hint">先看当前有哪些机器人正在跑，再决定是新建、编辑，还是处理高级路由。</p>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="eyebrow">Channels</div>
+              <div class="stat-value" id="summary-channel-count">0</div>
+              <div class="tiny">当前已配置的机器人数量</div>
+            </div>
+            <div class="stat-card">
+              <div class="eyebrow">Running</div>
+              <div class="stat-value" id="summary-running-count">0</div>
+              <div class="tiny">正在接收和回发消息的渠道</div>
+            </div>
+            <div class="stat-card">
+              <div class="eyebrow">Bindings</div>
+              <div class="stat-value" id="summary-binding-count">0</div>
+              <div class="tiny">高级手工路由记录数量</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="section-head">
+            <div>
+              <h2>机器人列表</h2>
+              <p class="field-hint">这里是主视图。优先在这里检查状态、启动、停止和进入编辑。</p>
+            </div>
+          </div>
+          <div id="admin-channel-list" class="channel-grid"></div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="section-head">
+            <div>
+              <h2>新增机器人</h2>
+              <p class="field-hint">新建时只填写主路径必需信息。飞书默认用 WebSocket 长连接，不需要你提供公网回调地址。</p>
+            </div>
+          </div>
+          <div class="builder-shell">
+            <div class="builder-intro">
+              <div class="type-switch" role="tablist" aria-label="机器人类型">
+                <button type="button" class="type-chip active" data-create-type="feishu">飞书</button>
+                <button type="button" class="type-chip" data-create-type="telegram">Telegram</button>
+              </div>
+              <div id="create-type-copy" class="builder-copy">
+                推荐默认用飞书 WebSocket 长连接模式。本机能访问公网即可，不需要额外暴露一个公网 webhook。
+              </div>
+            </div>
+            <form id="channel-create-form" class="stack-form">
+              <label>
+                <span>机器人名称</span>
+                <input name="name" type="text" placeholder="例如：报警助手 / 值班机器人" required />
+              </label>
+              <label>
+                <span>默认工作区</span>
+                <select name="defaultWorkspaceId" id="create-workspace-select"></select>
+              </label>
+
+              <div id="create-feishu-fields" class="stack-form channel-fields">
+                <label>
+                  <span>App ID</span>
+                  <input name="appId" type="text" placeholder="cli_xxx" />
+                </label>
+                <label>
+                  <span>App Secret</span>
+                  <input name="appSecret" type="password" placeholder="app secret" />
+                </label>
+                <label>
+                  <span>Verification Token</span>
+                  <input name="verificationToken" type="text" placeholder="可选，仅 webhook 模式需要严格匹配" />
+                </label>
+                <label>
+                  <span>接入模式</span>
+                  <select name="connectionMode" id="create-connection-mode">
+                    <option value="websocket" selected>WebSocket 长连接（推荐）</option>
+                    <option value="webhook">Webhook 回调</option>
+                  </select>
+                </label>
+              </div>
+
+              <div id="create-telegram-fields" class="stack-form channel-fields" hidden>
+                <label>
+                  <span>Bot Token</span>
+                  <input name="botToken" type="password" placeholder="123456:ABC..." />
+                </label>
+              </div>
+
+              <input type="hidden" name="type" id="create-channel-type" value="feishu" />
+              <button type="submit">创建机器人</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="section-head">
+            <div>
+              <h2>高级设置</h2>
+              <p class="field-hint">这部分不影响主路径。只有你要改已有渠道配置，或把某个外部 chat 强制路由到指定 conversation 时，才需要展开。</p>
+            </div>
+          </div>
+
+          <div class="details-stack">
+            <details class="detail-card" open>
+              <summary>编辑已有机器人</summary>
+              <form id="channel-edit-form" class="stack-form advanced-form">
+                <label>
+                  <span>选择机器人</span>
+                  <select name="channelId" id="edit-channel-select" required></select>
+                </label>
+                <label>
+                  <span>机器人名称</span>
+                  <input name="name" id="edit-channel-name" type="text" required />
+                </label>
+                <label>
+                  <span>默认工作区</span>
+                  <select name="defaultWorkspaceId" id="edit-workspace-select"></select>
+                </label>
+                <div id="edit-telegram-fields" class="stack-form channel-fields">
+                  <label>
+                    <span>Bot Token</span>
+                    <input name="botToken" id="edit-bot-token" type="password" />
+                  </label>
+                </div>
+                <div id="edit-feishu-fields" class="stack-form channel-fields">
+                  <label>
+                    <span>App ID</span>
+                    <input name="appId" id="edit-app-id" type="text" />
+                  </label>
+                  <label>
+                    <span>App Secret</span>
+                    <input name="appSecret" id="edit-app-secret" type="password" />
+                  </label>
+                  <label>
+                    <span>Verification Token</span>
+                    <input name="verificationToken" id="edit-verification-token" type="text" />
+                  </label>
+                  <label>
+                    <span>接入模式</span>
+                    <select name="connectionMode" id="edit-connection-mode">
+                      <option value="websocket">WebSocket 长连接（推荐）</option>
+                      <option value="webhook">Webhook 回调</option>
+                    </select>
+                  </label>
+                </div>
+                <button type="submit">保存机器人配置</button>
+              </form>
+            </details>
+
+            <details class="detail-card">
+              <summary>手工路由到指定会话</summary>
+              <p class="field-hint">正常情况下不需要。系统会在首次收到消息时自动创建会话和路由。这里仅用于强制把某个 chat 接到你指定的 conversation。</p>
+              <form id="binding-form" class="stack-form advanced-form">
+                <label>
+                  <span>机器人</span>
+                  <select name="channelId" id="binding-channel-select" required></select>
+                </label>
+                <label>
+                  <span>工作区</span>
+                  <select name="workspaceId" id="binding-workspace-select"></select>
+                </label>
+                <label>
+                  <span>目标会话</span>
+                  <select name="conversationId" id="binding-conversation-select" required></select>
+                </label>
+                <label>
+                  <span>外部 Chat ID</span>
+                  <input name="externalChatId" type="text" placeholder="Telegram chat_id 或 Feishu chat_id" required />
+                </label>
+                <button type="submit">创建路由</button>
+              </form>
+            </details>
+
+            <details class="detail-card">
+              <summary>现有手工路由</summary>
+              <div id="admin-binding-list" class="list"></div>
+            </details>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <script type="module" src="/im.js"></script>
+  </body>
+</html>

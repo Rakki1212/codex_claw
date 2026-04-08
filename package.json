@@ -1,0 +1,22 @@
+{
+  "name": "codex_claw",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A OpenClaw-like local Codex service built on codex app-server.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-public.mjs",
+    "start": "npm run build && node dist/src/server.js",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@larksuiteoapi/node-sdk": "^1.60.0"
+  }
+}

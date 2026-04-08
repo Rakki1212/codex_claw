@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Codex Claw</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="rail">
+        <section class="brand-card">
+          <div class="eyebrow">Codex Claw</div>
+          <h1>本地 Agent 工作台</h1>
+          <p class="page-copy">主界面只保留三件事：切工作区、切会话、继续对话。</p>
+          <div class="stack-form compact-form">
+            <a class="button-link secondary-button" href="/im.html">管理 IM 渠道</a>
+            <a class="button-link secondary-button" href="/tasks.html">管理定时任务</a>
+          </div>
+        </section>
+
+        <section class="rail-section">
+          <div class="rail-head">
+            <h2>工作区</h2>
+            <button id="show-new-workspace-btn" class="ghost-button" type="button">新增</button>
+          </div>
+          <form id="new-workspace-form" class="stack-form compact-form surface-form" hidden>
+            <label>
+              <span>工作区名称</span>
+              <input id="new-workspace-name-input" type="text" placeholder="例如：线上排障" required />
+            </label>
+            <div class="inline-actions">
+              <button type="submit">创建工作区</button>
+              <button id="cancel-new-workspace-btn" class="ghost-button" type="button">取消</button>
+            </div>
+          </form>
+          <div id="workspace-list" class="list"></div>
+        </section>
+
+        <section class="rail-section">
+          <div class="rail-head">
+            <h2>会话</h2>
+            <button id="new-conversation-btn" class="ghost-button" type="button">新建</button>
+          </div>
+          <div id="conversation-list" class="list"></div>
+        </section>
+
+        <section class="rail-section rail-section-compact">
+          <div class="rail-head">
+            <h2>IM 状态</h2>
+          </div>
+          <div id="channel-list" class="list compact-list"></div>
+        </section>
+      </aside>
+
+      <main class="stage">
+        <header class="stage-head">
+          <div class="stage-heading">
+            <div id="workspace-badge" class="eyebrow"></div>
+            <div id="chat-title" class="stage-title">请选择会话</div>
+            <div id="chat-meta" class="chat-meta"></div>
+          </div>
+          <div class="head-actions">
+            <button id="toggle-settings-btn" class="secondary-button" type="button">工作区设置</button>
+            <button id="interrupt-btn" type="button">中断</button>
+          </div>
+        </header>
+
+        <div class="stage-body">
+          <section class="chat-panel">
+            <div id="message-history-toolbar" class="message-history-toolbar"></div>
+            <div id="messages" class="messages"></div>
+            <div class="composer">
+              <textarea id="prompt-input" placeholder="直接继续当前会话"></textarea>
+              <button id="send-btn" type="button">发送</button>
+            </div>
+          </section>
+
+          <aside id="inspector" class="inspector">
+            <div class="inspector-tabs">
+              <button id="tab-settings" class="inspector-tab active" data-tab="settings" type="button">工作区设置</button>
+              <button id="tab-schedules" class="inspector-tab" data-tab="schedules" type="button">定时任务</button>
+              <button id="tab-activity" class="inspector-tab" data-tab="activity" type="button">活动轨迹</button>
+            </div>
+
+            <section id="pane-settings" class="inspector-pane active">
+              <form id="workspace-settings-form" class="stack-form">
+                <label>
+                  <span>名称</span>
+                  <input id="workspace-name-input" type="text" placeholder="选择工作区后可编辑" />
+                </label>
+                <label>
+                  <span>模型</span>
+                  <select id="workspace-model-input">
+                    <option value="gpt-5.1-codex">gpt-5.1-codex</option>
+                    <option value="gpt-5.4">gpt-5.4</option>
+                    <option value="gpt-5.4-mini">gpt-5.4-mini</option>
+                    <option value="gpt-5.3-codex">gpt-5.3-codex</option>
+                    <option value="gpt-5.3-codex-spark">gpt-5.3-codex-spark</option>
+                  </select>
+                </label>
+                <label>
+                  <span class="label-with-help">
+                    <span>Sandbox</span>
+                    <button
+                      class="help-badge"
+                      data-tooltip="danger-full-access：不做沙盒限制，允许网络、第三方 CLI 和工作区外访问。&#10;workspace-write：限制在工作区内写入，外部访问受限。&#10;read-only：只读模式，不能写文件。"
+                      type="button"
+                    >?</button>
+                  </span>
+                  <select id="workspace-sandbox-select">
+                    <option value="danger-full-access">danger-full-access</option>
+                    <option value="workspace-write">workspace-write</option>
+                    <option value="read-only">read-only</option>
+                  </select>
+                </label>
+                <label>
+                  <span class="label-with-help">
+                    <span>Approval Policy</span>
+                    <button
+                      class="help-badge"
+                      data-tooltip="never：不询问，按当前权限直接执行。&#10;on-request：需要时主动请求批准。&#10;on-failure：先尝试，失败后再请求批准。&#10;untrusted：更保守，倾向先请求批准。"
+                      type="button"
+                    >?</button>
+                  </span>
+                  <select id="workspace-approval-select">
+                    <option value="never">never</option>
+                    <option value="on-request">on-request</option>
+                    <option value="on-failure">on-failure</option>
+                    <option value="untrusted">untrusted</option>
+                  </select>
+                </label>
+                <div class="field-hint">
+                  保存后会自动重置当前工作区下所有非运行中会话的 thread，下一条消息就会按新配置生效。运行中的会话不会被强行打断。
+                </div>
+                <button id="save-workspace-settings-btn" type="submit">保存工作区设置</button>
+              </form>
+            </section>
+
+            <section id="pane-schedules" class="inspector-pane">
+              <div class="inspector-copy">当前会话的定时任务会按 cron 表达式自动向这个 conversation 发送预设提示词。</div>
+              <form id="schedule-form" class="stack-form">
+                <label>
+                  <span>任务名称</span>
+                  <input id="schedule-title-input" type="text" placeholder="例如：每日站会 / 每小时巡检" />
+                </label>
+                <label>
+                  <span>Cron</span>
+                  <input id="schedule-cron-input" type="text" placeholder="例如：0 9 * * 1-5" />
+                </label>
+                <label>
+                  <span>漏跑策略</span>
+                  <select id="schedule-missed-policy-input">
+                    <option value="run_once">run_once</option>
+                    <option value="skip">skip</option>
+                    <option value="catch_up">catch_up</option>
+                  </select>
+                </label>
+                <label>
+                  <span>定时提示词</span>
+                  <textarea id="schedule-prompt-input" placeholder="到点后自动发送到当前会话"></textarea>
+                </label>
+                <div class="field-hint">当前支持标准 5 段 cron：分钟 小时 日 月 星期。`run_once` 会合并补跑，`skip` 直接跳过漏跑，`catch_up` 会逐次补跑。</div>
+                <button id="save-schedule-btn" type="submit">为当前会话创建定时任务</button>
+              </form>
+              <div id="schedule-list" class="list"></div>
+            </section>
+
+            <section id="pane-activity" class="inspector-pane">
+              <div class="inspector-copy">当前会话的工具调用、命令执行和推理摘要会实时出现在这里。</div>
+              <div id="activity-list" class="list"></div>
+            </section>
+          </aside>
+        </div>
+      </main>
+
+      <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

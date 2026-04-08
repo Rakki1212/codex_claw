@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Codex Claw · 定时任务</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="admin-shell admin-shell-rich">
+      <header class="admin-header admin-header-rich">
+        <div class="admin-hero">
+          <div class="eyebrow">Codex Claw</div>
+          <h1>定时任务</h1>
+          <p class="page-copy">这里统一查看和管理所有定时任务。创建入口优先放在具体会话里，这里负责全局检视、启停、立即执行和删除。</p>
+        </div>
+        <div class="admin-header-actions">
+          <a class="button-link secondary-button" href="/">返回聊天页</a>
+        </div>
+      </header>
+
+      <main class="admin-flow">
+        <section class="panel panel-wide hero-panel">
+          <div class="section-head">
+            <div>
+              <h2>概览</h2>
+              <p class="field-hint">如果任务没有跑起来，先看这里的总量和启用状态，再看具体任务的最近错误。</p>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="eyebrow">Tasks</div>
+              <div class="stat-value" id="summary-task-count">0</div>
+              <div class="tiny">全部定时任务</div>
+            </div>
+            <div class="stat-card">
+              <div class="eyebrow">Enabled</div>
+              <div class="stat-value" id="summary-enabled-count">0</div>
+              <div class="tiny">当前会自动调度的任务</div>
+            </div>
+            <div class="stat-card">
+              <div class="eyebrow">Workspace</div>
+              <div class="stat-value" id="summary-workspace-count">0</div>
+              <div class="tiny">含定时任务的工作区数量</div>
+            </div>
+            <div class="stat-card">
+              <div class="eyebrow">Running</div>
+              <div class="stat-value" id="summary-running-count">0</div>
+              <div class="tiny">当前持有运行锁的任务</div>
+            </div>
+            <div class="stat-card">
+              <div class="eyebrow">Pending</div>
+              <div class="stat-value" id="summary-pending-count">0</div>
+              <div class="tiny">已投递但会话尚未结束</div>
+            </div>
+            <div class="stat-card">
+              <div class="eyebrow">Latest Failed</div>
+              <div class="stat-value" id="summary-latest-failed-task">-</div>
+              <div class="tiny" id="summary-latest-failed-time">暂无失败记录</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="section-head">
+            <div>
+              <h2>筛选</h2>
+              <p class="field-hint">按工作区收缩范围，避免任务多了以后混在一起。</p>
+            </div>
+          </div>
+          <div class="stack-form compact-form">
+            <label>
+              <span>工作区</span>
+              <select id="tasks-workspace-filter"></select>
+            </label>
+            <label>
+              <span>异常视图</span>
+              <select id="tasks-issue-filter">
+                <option value="">全部任务</option>
+                <option value="issues">只看异常任务</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="section-head">
+            <div>
+              <h2>任务列表</h2>
+              <p class="field-hint">这里只管理已有任务。新建任务请在具体会话里完成，这样目标 conversation 更明确。</p>
+            </div>
+          </div>
+          <div id="tasks-list" class="channel-grid"></div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="section-head">
+            <div>
+              <h2>编辑任务</h2>
+              <p class="field-hint">选中一个已有任务后，可以在这里修改标题、cron 和提示词。</p>
+            </div>
+          </div>
+          <form id="task-edit-form" class="stack-form">
+            <label>
+              <span>任务</span>
+              <select id="task-edit-select"></select>
+            </label>
+            <label>
+              <span>标题</span>
+              <input id="task-edit-title" type="text" />
+            </label>
+            <label>
+              <span>Cron</span>
+              <input id="task-edit-cron" type="text" />
+            </label>
+            <label>
+              <span>漏跑策略</span>
+              <select id="task-edit-policy">
+                <option value="run_once">run_once</option>
+                <option value="skip">skip</option>
+                <option value="catch_up">catch_up</option>
+              </select>
+            </label>
+            <label>
+              <span>提示词</span>
+              <textarea id="task-edit-prompt"></textarea>
+            </label>
+            <label>
+              <span>状态</span>
+              <select id="task-edit-status">
+                <option value="enabled">enabled</option>
+                <option value="disabled">disabled</option>
+              </select>
+            </label>
+            <button type="submit">保存任务配置</button>
+          </form>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="section-head">
+            <div>
+              <h2>最近执行记录</h2>
+              <p class="field-hint">这里记录调度器有没有真正触发、是否命中漏跑策略，以及最近一次失败原因。</p>
+            </div>
+          </div>
+          <div class="stack-form compact-form">
+            <label>
+              <span>投递结果</span>
+              <select id="task-runs-status-filter">
+                <option value="">全部</option>
+                <option value="succeeded">succeeded</option>
+                <option value="failed">failed</option>
+                <option value="skipped">skipped</option>
+                <option value="running">running</option>
+              </select>
+            </label>
+            <label>
+              <span>会话结果</span>
+              <select id="task-runs-conversation-filter">
+                <option value="">全部</option>
+                <option value="pending">pending</option>
+                <option value="completed">completed</option>
+                <option value="failed">failed</option>
+              </select>
+            </label>
+          </div>
+          <div id="task-runs-list" class="list"></div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="section-head">
+            <div>
+              <h2>运行详情</h2>
+              <p class="field-hint">选中一条执行记录后，在这里看完整上下文，不用再去翻日志。</p>
+            </div>
+          </div>
+          <div id="task-run-detail" class="empty-card compact">先从上面的执行记录里选一条。</div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <script type="module" src="/tasks.js"></script>
+  </body>
+</html>

@@ -1,0 +1,77 @@
+{
+  "workspaces": [
+    {
+      "id": "ws_e25e4541-9b12-41e9-b610-bd279af10567",
+      "name": "demo-workspace",
+      "cwd": "/Users/bytedance/codex_claw/data/workspaces/demo-workspace",
+      "model": "gpt-5.1-codex",
+      "sandbox": "workspace-write",
+      "approvalPolicy": "never",
+      "developerInstructions": "You are Codex Claw, a pragmatic coding agent running inside a hosted workspace.",
+      "createdAt": "2026-04-07T05:47:13.779Z",
+      "updatedAt": "2026-04-07T05:47:13.779Z"
+    }
+  ],
+  "conversations": [
+    {
+      "id": "conv_6386627e-36c6-4775-b1c6-8d9f8a6a1b62",
+      "workspaceId": "ws_e25e4541-9b12-41e9-b610-bd279af10567",
+      "title": "Reply with exactly OK.",
+      "threadId": "019d6682-ac15-7e31-b47a-f5065bf78f30",
+      "currentTurnId": null,
+      "status": "idle",
+      "draftAssistantText": "",
+      "lastError": null,
+      "messages": [
+        {
+          "id": "msg_bcb1cd3c-c05e-466b-94fc-86a332823489",
+          "role": "user",
+          "text": "Reply with exactly OK.",
+          "createdAt": "2026-04-07T05:55:32.891Z"
+        },
+        {
+          "id": "msg_68decbc7-cca7-4efd-adfe-bf59914e4e64",
+          "role": "assistant",
+          "text": "OK",
+          "createdAt": "2026-04-07T05:55:38.661Z"
+        }
+      ],
+      "activities": [
+        {
+          "id": "act_903b8c89-a461-4b98-8460-11e16dc3ced1",
+          "kind": "reasoning",
+          "title": "Reasoning",
+          "detail": "",
+          "status": "completed",
+          "createdAt": "2026-04-07T05:55:37.773Z"
+        },
+        {
+          "id": "act_c238366e-d8f8-4615-a205-5fa824866f63",
+          "kind": "reasoning",
+          "title": "Reasoning",
+          "detail": "",
+          "status": "completed",
+          "createdAt": "2026-04-07T05:55:38.551Z"
+        },
+        {
+          "id": "act_e527246c-044b-4d76-98f0-3e919b54c049",
+          "kind": "message",
+          "title": "Assistant",
+          "detail": "",
+          "status": "completed",
+          "createdAt": "2026-04-07T05:55:38.552Z"
+        },
+        {
+          "id": "act_25959aa9-90a1-40a0-beb1-be36547d7e3d",
+          "kind": "message",
+          "title": "Assistant",
+          "detail": "OK",
+          "status": "completed",
+          "createdAt": "2026-04-07T05:55:38.645Z"
+        }
+      ],
+      "createdAt": "2026-04-07T05:55:19.378Z",
+      "updatedAt": "2026-04-07T05:55:38.661Z"
+    }
+  ]
+}

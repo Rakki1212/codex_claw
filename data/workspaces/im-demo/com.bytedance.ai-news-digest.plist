@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.bytedance.ai-news-digest</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>/Users/bytedance/codex_claw/data/workspaces/im-demo/run_daily_digest.sh</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/bytedance/codex_claw/data/workspaces/im-demo</string>
+  <key>RunAtLoad</key>
+  <false/>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>11</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/Users/bytedance/codex_claw/data/workspaces/im-demo/logs/launchd.out</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/bytedance/codex_claw/data/workspaces/im-demo/logs/launchd.err</string>
+</dict>
+</plist>

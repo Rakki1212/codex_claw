@@ -1,0 +1,10 @@
+{
+  "timezone": "Asia/Shanghai",
+  "state_file": "state/news_digest_state.json",
+  "tmp_dir": "tmp",
+  "feishu": {
+    "document_id": "Sso7dA5iDoPi2ux4pZpct3Cvnhf",
+    "doc_base_url": "https://bytedance.feishu.cn/docx",
+    "recipient_email": "wangyichen.02@bytedance.com"
+  }
+}
